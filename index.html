@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E Wallet Pay & Admin 34</title>
+  <style>
+    :root {
+      --p1: #6d4aff; --p2: #4f46e5; --bg: #f4f5fb; --card: #ffffff;
+      --text: #141622; --muted: #6b7280; --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #10121d; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .topbar { width: 100%; max-width: 480px; background: #171929; color: #fff; padding: 10px 12px; display: flex; gap: 8px; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left { display: flex; gap: 6px; }
+    .pill { border: 0; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; background: #262a42; color: #cbd5e1; }
+    .pill.active { background: #7c3aed; color: #fff; }
+    .pill.reset { background: #be123c; color: #fff; }
+    .shell { width: 100%; max-width: 480px; background: var(--bg); min-height: calc(100vh - 52px); position: relative; padding-bottom: 88px; }
+    .hero-hdr { background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; padding: 16px 16px 76px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.14); color: #fff; font-size: 16px; cursor: pointer; display: grid; place-items: center; position: relative; }
+    .badge-dot { position: absolute; top: -3px; right: -3px; background: #22c55e; color: #052e16; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
+    .pro-tag { background: rgba(255,255,255,.2); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .wallet-card { margin: -60px 14px 14px; background: linear-gradient(145deg, #5b4bff, #7c3aed); color: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 14px 30px rgba(79,70,229,.28); }
+    .balance-big { font-size: 28px; font-weight: 800; margin: 8px 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mini-chip { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .actions-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .act-btn { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); border-radius: 14px; padding: 10px 4px; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 14px; }
+    .stat-box { background: var(--card); border-radius: 16px; padding: 14px; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 6px; }
+    .section { padding: 0 14px 14px; }
+    .card { background: var(--card); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 13px; }
+    .tx-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; background: #fafafe; }
+    .status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .approved { background: #d1fae5; color: #065f46; }
+    .rejected { background: #ffe4e6; color: #9f1239; }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; }
+    .btn-sm { padding: 7px 10px; border-radius: 10px; border: 0; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-ok { background: #059669; color: #fff; }
+    .btn-err { background: #e11d48; color: #fff; }
+    .input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; margin-top: 6px; margin-bottom: 10px; background: #fff; }
+    .tg-float { position: fixed; right: calc(50% - min(50vw, 240px) + 16px); bottom: 84px; width: 52px; height: 52px; border-radius: 50%; background: #0088cc; color: #fff; border: 3px solid #fff; font-size: 22px; cursor: pointer; z-index: 40; display: grid; place-items: center; }
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 45; }
+    .nav-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav-btn.active { color: var(--p1); }
+    .vip-btn { margin-top: -22px; background: linear-gradient(135deg, #f97316, #ec4899); color: #fff !important; width: 52px; height: 52px; border-radius: 50%; justify-self: center; }
+    .drawer-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: flex-end; justify-content: center; z-index: 70; }
+    .drawer-backdrop.open, .modal-backdrop.open { display: flex; }
+    .sheet { width: 100%; max-width: 480px; background: #fff; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 18px; max-height: 88vh; overflow-y: auto; }
+    .partners-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+    .p-badge { padding: 11px; border-radius: 12px; color: #fff; font-weight: 800; font-size: 13px; text-align: center; }
+    .verified-blue { color: #2563eb; font-weight: 800; margin-left: 4px; }
+    .tabs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { border-color: var(--p1); background: #eef2ff; color: var(--p1); }
+    .toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 90; display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="pill active" id="tabUserApp" onclick="switchPortal('user')">User App</button>
+      <button class="pill" id="tabAdminApp" onclick="switchPortal('admin')">Admin 34</button>
+    </div>
+    <button class="pill reset" onclick="resetDemo()">রিসেট ডেমো</button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="shell" id="appRoot"></div>
+  <button class="tg-float" onclick="openSupport()">✈</button>
+  <nav class="bottom-nav" id="userNav">
+    <button class="nav-btn active" data-page="home" onclick="setPage('home')">🏠<span>হোম</span></button>
+    <button class="nav-btn" data-page="history" onclick="setPage('history')">🧾<span>হিস্টোরি</span></button>
+    <button class="nav-btn vip-btn" data-page="vip" onclick="setPage('vip')">👑</button>
+    <button class="nav-btn" data-page="users" onclick="setPage('users')">👥<span>ইউজার</span></button>
+    <button class="nav-btn" data-page="account" onclick="setPage('account')">👤<span>অ্যাকাউন্ট</span></button>
+  </nav>
+  <div class="drawer-backdrop" id="menuDrawer" onclick="if(event.target===this)closeDrawer()">
+    <div class="sheet">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div><h3>E Wallet Pay</h3><div style="font-size:12px;color:#0284c7;font-weight:700;">Support: <a href="https://t.me/ewallatpay" target="_blank">@ewallatpay</a></div></div>
+        <button class="btn-sm" onclick="closeDrawer()">✕</button>
+      </div>
+      <div class="partners-grid">
+        <div class="p-badge" style="background:#7c3aed">CK44</div>
+        <div class="p-badge" style="background:#f97316">BAJI777</div>
+        <div class="p-badge" style="background:#10b981">BD GAME</div>
+        <div class="p-badge" style="background:#ec4899">TK1971</div>
+        <div class="p-badge" style="background:#3b82f6">999BET</div>
+        <div class="p-badge" style="background:#a855f7">222BD</div>
+        <div class="p-badge" style="background:#06b6d4">1WIN</div>
+      </div>
+      <button class="btn" onclick="openSupport()">Telegram Support (@ewallatpay)</button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modalBox" onclick="if(event.target===this)closeModal()"><div class="sheet" id="modalContent"></div></div>
+  <script>
+    const STORAGE_KEY = 'ewp_admin34_v1';
+    const PARTNERS = ['222bd', 'CK44', 'TK1971', '999BET', 'BAJI777', 'BD GAME', '1WIN'];
+    const defaultState = () => ({
+      portal: 'user', page: 'home', adminLoggedIn: false, adminTab: 'send', hideBalance: false,
+      adminNumbers: { bkash: '01838174153', nagad: '01626675078' },
+      user: { id: 'EW-483918', name: 'Mdkawsar', username: 'kawsar007', phone: '01700000000', email: 'user@example.com', wallet: 20000, commission: 0, level: 'VIP PRO', completedWithdraws: 1, kycStatus: 'unverified' },
+      gateways: [{ id: 'gw1', method: 'bKash Personal', name: 'Mdkawsar', number: '01838174153', active: true }],
+      transactions: []
+    });
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState();
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const resetDemo = () => { state = defaultState(); saveState(); showToast('রিসেট হয়েছে'); render(); };
+    const showToast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2000); };
+    const copyText = (x) => { navigator.clipboard?.writeText(x).catch(() => {}); showToast('কপি: ' + x); };
+    const switchPortal = (p) => { state.portal = p; saveState(); render(); };
+    const setPage = (g) => { state.page = g; saveState(); render(); };
+    const openDrawer = () => document.getElementById('menuDrawer').classList.add('open');
+    const closeDrawer = () => document.getElementById('menuDrawer').classList.remove('open');
+    const openModal = (h) => { document.getElementById('modalContent').innerHTML = h; document.getElementById('modalBox').classList.add('open'); };
+    const closeModal = () => document.getElementById('modalBox').classList.remove('open');
+    const openSupport = () => { closeDrawer(); openModal(`<h3>Telegram Support</h3><p style="margin:10px 0;">Username: <b>@ewallatpay</b></p><a class="btn" style="display:block;text-align:center;text-decoration:none;" href="https://t.me/ewallatpay" target="_blank">Open Telegram</a>`); };
+    function render() {
+      document.getElementById('tabUserApp').classList.toggle('active', state.portal === 'user');
+      document.getElementById('tabAdminApp').classList.toggle('active', state.portal === 'admin');
+      document.getElementById('userNav').style.display = state.portal === 'user' ? 'grid' : 'none';
+      state.portal === 'admin' ? renderAdmin() : renderUser();
+    }
+    function renderUser() {
+      const u = state.user, badge = u.kycStatus === 'verified' ? '<span class="verified-blue">✔</span>' : '';
+      const bal = state.hideBalance ? '••••••••' : `BDT ${Number(u.wallet).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      const stats = state.transactions.filter(t => t.status === 'approved').reduce((a, t) => {
+        if (t.commission) a.c += t.commission;
+        if (t.kind.includes('deposit') || t.kind === 'add_balance') a.d += t.amount;
+        if (t.kind.includes('withdraw')) a.w += t.amount;
+        return a;
+      }, { c: 0, d: 0, w: 0 });
+      let html = '';
+      if (state.page === 'home') {
+        html = `
+          <div class="hero-hdr"><div class="row-between"><div style="display:flex;gap:10px;align-items:center;"><button class="icon-btn" onclick="openDrawer()">☰</button><div><div style="font-size:12px;">Hello, ${u.username}</div><div style="font-size:16px;font-weight:800;">Welcome Back! ${badge} <span class="pro-tag">👑 PRO</span></div></div></div><button class="icon-btn" onclick="setPage('history')">🔔<span class="badge-dot">${state.transactions.filter(t=>t.status==='pending').length}</span></button></div></div>
+          <div class="wallet-card"><div class="row-between"><span>✦ Wallet Balance</span><span class="mini-chip">Withdraw: ${u.completedWithdraws}/5</span></div><div class="balance-big"><span>${bal}</span><button class="mini-chip" onclick="state.hideBalance=!state.hideBalance;saveState();render()">👁</button><button class="mini-chip" onclick="copyText('${u.id}')">${u.id}</button></div><div class="actions-4"><button class="act-btn" onclick="openAddBalance()">⊕<span>Add</span></button><button class="act-btn" onclick="openWithdraw()">↑<span>Withdraw</span></button><button class="act-btn" onclick="openGateway()">💳<span>Gateway</span></button><button class="act-btn" onclick="setPage('users')">👥<span>Users</span></button></div></div>
+          <div class="stats-grid"><div class="stat-box"><div class="stat-lbl">Today Commission</div><div class="stat-val">BDT ${stats.c.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Total Commission</div><div class="stat-val">BDT ${u.commission.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Deposit</div><div class="stat-val">BDT ${stats.d.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Withdraw</div><div class="stat-val">BDT ${stats.w.toFixed(2)}</div></div></div>
+          <div class="section"><div class="card"><b>● Live Activity</b><div style="margin-top:8px;">${state.transactions.length ? state.transactions.slice(0,5).map(txCard).join('') : '<div class="empty">No transactions yet</div>'}</div></div></div>`;
+      } else if (state.page === 'history') html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>History</h3>${state.transactions.map(txCard).join('') || '<div class="empty">Empty</div>'}</div></div>`;
+      else if (state.page === 'vip') html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>👑 ${u.level}</h3><p style="margin-top:8px;">Completed Withdraws: ${u.completedWithdraws}/5</p></div></div>`;
+      else if (state.page === 'users') html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>Partners</h3><div class="partners-grid">${PARTNERS.map(p=>`<div class="p-badge" style="background:#4f46e5">${p}</div>`).join('')}</div></div></div>`;
+      else html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>${u.name} ${badge}</h3><p style="margin:8px 0;">ID: ${u.id} • KYC: ${u.kycStatus}</p><button class="btn" onclick="openKyc()">NID KYC আপলোড</button></div></div>`;
+      document.getElementById('appRoot').innerHTML = html;
+    }
+    const txCard = (t) => `<div class="tx-item"><div class="row-between"><b>${t.title}</b><span class="status ${t.status.includes('pending')?'pending':t.status}">${t.status}</span></div><div style="font-size:12px;color:#6b7280;margin-top:4px;">${t.partner||''} ${t.method} • ${t.number} • <b>BDT ${t.amount}</b></div>${t.kind==='admin_withdraw'&&t.status==='pending'?`<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-sm btn-ok" style="flex:1" onclick="submitProof('${t.id}')">TrxID Submit</button><button class="btn-sm btn-err" style="flex:1" onclick="rejectWithdraw('${t.id}')">Reject</button></div>`:''}</div>`;
+    function openAddBalance(){openModal(`<h3>Add Balance (2,000–20,000)</h3><p style="font-size:12px;margin:8px 0;">bKash: <b>${state.adminNumbers.bkash}</b> | Nagad: <b>${state.adminNumbers.nagad}</b></p><select id="m"><option>bKash</option><option>Nagad</option></select><input class="input" id="a" type="number" placeholder="Amount"><input class="input" id="x" placeholder="TrxID"><button class="btn" onclick="saveAdd()">Submit</button>`);}
+    function saveAdd(){const a=+document.getElementById('a').value,x=document.getElementById('x').value.trim();if(a<2000||a>20000||!x)return showToast('২,০০০–২০,০০০ ও TrxID দিন');state.transactions.unshift({id:'TX'+Date.now().toString().slice(-5),kind:'add_balance',title:'Add Balance',method:document.getElementById('m').value,number:state.adminNumbers.bkash,amount:a,status:'pending'});saveState();closeModal();render();}
+    function openWithdraw(){openModal(`<h3>Withdraw</h3><select id="wm"><option value="main">Main (Min 10,000)</option><option value="comm">Commission (500–20,000)</option></select><input class="input" id="wn" placeholder="01XXXXXXXXX"><input class="input" id="wa" type="number" placeholder="Amount"><button class="btn" onclick="saveW()">Send</button>`);}
+    function saveW(){const wm=document.getElementById('wm').value,wn=document.getElementById('wn').value.trim(),wa=+document.getElementById('wa').value;if((wm==='main'&&wa<10000)||(wm==='comm'&&(wa<500||wa>20000)))return showToast('লিমিট ঠিক নয়');state.transactions.unshift({id:'WD'+Date.now().toString().slice(-5),kind:'withdraw',title:'Withdraw',method:'bKash',number:wn,amount:wa,status:'pending'});saveState();closeModal();render();}
+    function openGateway(){openModal(`<h3>Gateway</h3><input class="input" id="gn" placeholder="Name"><input class="input" id="gp" placeholder="01XXXXXXXXX"><button class="btn" onclick="saveG()">Active</button>${state.gateways.map((g,i)=>`<div class="tx-item row-between"><span>${g.number}</span><button class="btn-sm ${g.active?'btn-ok':'btn-err'}" onclick="state.gateways[${i}].active=!state.gateways[${i}].active;saveState();openGateway()">${g.active?'Active':'Inactive'}</button></div>`).join('')}`);}
+    function saveG(){state.gateways.push({method:'bKash',name:document.getElementById('gn').value,number:document.getElementById('gp').value,active:true});saveState();openGateway();}
+    function openKyc(){openModal(`<h3>NID KYC</h3><input class="input" type="file"><input class="input" type="file"><button class="btn" onclick="state.user.kycStatus='pending';saveState();closeModal();render()">Submit</button>`);}
+    function rejectWithdraw(){const c=state.user.completedWithdraws;if(c<5)return openModal(`<h3 style="color:#e11d48;">রিজেক্ট করা যাবে না!</h3><p style="margin:10px 0;">আগে ৫ টি উইথড্র কমপ্লিট করতে হবে। (বর্তমান: ${c} / ৫)</p><button class="btn" onclick="closeModal()">ঠিক আছে</button>`);}
+    function submitProof(id){const t=state.transactions.find(x=>x.id===id);if(t){t.status='pending_admin_review';saveState();render();}}
+    function renderAdmin(){
+      if(!state.adminLoggedIn)return document.getElementById('appRoot').innerHTML=`<div class="section" style="padding-top:20px;"><div class="card"><h3>Admin 34 Login</h3><input class="input" id="au" value="kawsar007"><input class="input" id="ap" type="password" value="kawsar007"><button class="btn" onclick="if(au.value==='kawsar007'){state.adminLoggedIn=true;render()}">Login</button></div></div>`;
+      document.getElementById('appRoot').innerHTML=`<div class="section" style="padding-top:14px;"><div class="card"><h3>Admin 34</h3><div class="tabs-2"><button class="tab-btn ${state.adminTab==='send'?'active':''}" onclick="state.adminTab='send';render()">Send</button><button class="tab-btn ${state.adminTab==='app'?'active':''}" onclick="state.adminTab='app';render()">Approvals</button></div>${state.adminTab==='send'?`<select id="rt"><option value="admin_withdraw">Withdraw (8%)</option><option value="admin_deposit">Deposit (5%)</option></select><select id="rp">${PARTNERS.map(p=>`<option>${p}</option>`).join('')}</select><input class="input" id="rn" value="01350566709"><input class="input" id="ra" value="5000"><button class="btn" onclick="sendReq()">Send Request</button>`:renderApp()}</div></div>`;
+    }
+    function sendReq(){const k=document.getElementById('rt').value,a=+document.getElementById('ra').value;state.transactions.unshift({id:'REQ'+Date.now().toString().slice(-5),kind:k,title:k,partner:document.getElementById('rp').value,method:'bKash',number:document.getElementById('rn').value,amount:a,commission:a*(k==='admin_withdraw'?0.08:0.05),status:'pending'});saveState();showToast('পাঠানো হয়েছে');}
+    function renderApp(){return (state.user.kycStatus==='pending'?`<div class="tx-item row-between"><b>KYC</b><button class="btn-sm btn-ok" onclick="state.user.kycStatus='verified';saveState();render()">Approve</button></div>`:'')+state.transactions.filter(t=>t.status.includes('pending')).map(t=>`<div class="tx-item row-between"><span>${t.title} • ${t.amount}</span><button class="btn-sm btn-ok" onclick="decide('${t.id}')">Approve</button></div>`).join('');}
+    function decide(id){const t=state.transactions.find(x=>x.id===id);if(!t)return;t.status='approved';if(t.kind.includes('deposit')||t.kind==='add_balance')state.user.wallet+=t.amount;else{state.user.completedWithdraws++;state.user.commission+=t.commission||0;}saveState();render();}
+    render();
+  </script>
+</body>
+</html>
