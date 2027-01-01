@@ -271,3 +271,6 @@
       if(!f||!p||!pw) return showToast('নাম, ফোন ও পাসওয়ার্ড দিন');
       const nu={ id:'EW-'+Math.floor(100000+Math.random()*900000), firstName:f, lastName:l, username:(f+p.slice(-3)).toLowerCase(), phone:p, email:e||'user@mail.com', password:pw, wallet:0, commission:0, level:'Starter', completedWithdraws:0, kycStatus:'unverified', avatar:'', kycFront:'', kycBack:'' };
       state.users.push(nu); state.activeUserId=nu.id; state.loggedIn=true; saveState(); render();
+</script>
+</body>
+</html>
