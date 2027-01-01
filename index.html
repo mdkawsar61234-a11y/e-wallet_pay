@@ -116,11 +116,11 @@
   <div class="modal-backdrop" id="modalBox" onclick="if(event.target===this)closeModal()"><div class="sheet" id="modalContent"></div></div>
 
   <script>
-    const STORAGE_KEY = 'ewp_admin34_v4';
+    const STORAGE_KEY = 'ewp_admin34_exact_v1';
     const PARTNERS = ['222bd','CK44','TK1971','999BET','BAJI777','BD GAME','1WIN'];
     function defaultState() {
       return {
-        portal:'user', page:'home', authMode:'login', loggedIn:false,
+        portal:'user', page:'home', authMode:'login', loggedIn:true,
         adminLoggedIn:false, adminTab:'send', hideBalance:false, showContact:false,
         adminNumbers:{ bkash:'01838174153', nagad:'01626675078' },
         users:[{
@@ -193,8 +193,8 @@
       const myTx = state.transactions.filter(t=>t.userId===u.id);
       const stats = myTx.filter(t=>t.status==='approved').reduce((a,t)=>{
         if(t.commission) a.c+=t.commission;
-        if(t.kind.includes('deposit')||t.kind==='add_balance') a.d+=t.amount;
-        if(t.kind.includes('withdraw')) a.w+=t.amount;
+        if(t.kind==='add_balance'||t.kind==='admin_deposit') a.d+=t.amount;
+        if(t.kind==='withdraw'||t.kind==='admin_withdraw') a.w+=t.amount;
         return a;
       },{c:0,d:0,w:0});
       document.querySelectorAll('#userNav .nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
@@ -204,12 +204,12 @@
         html=`
           <div class="hero-hdr"><div class="row-between"><div style="display:flex;gap:10px;align-items:center;"><button class="icon-btn" onclick="openDrawer()">☰</button><div><div style="font-size:12px;">Hello, ${u.username}</div><div style="font-size:16px;font-weight:800;">Welcome Back! ${badge} <span class="pro-tag">👑 PRO</span></div></div></div><button class="icon-btn" onclick="setPage('history')">🔔<span class="badge-dot">${myTx.filter(t=>t.status==='pending').length}</span></button></div></div>
           <div class="wallet-card"><div class="row-between"><span>✦ Wallet Balance</span><span class="mini-chip">Withdraw: ${u.completedWithdraws}/5</span></div><div class="balance-big"><span>${bal}</span><button class="mini-chip" onclick="state.hideBalance=!state.hideBalance;saveState();render()">👁</button><button class="mini-chip" onclick="copyText('${u.id}')">${u.id}</button></div><div class="actions-4"><button class="act-btn" onclick="openAddBalance()">⊕<span>Add</span></button><button class="act-btn" onclick="openWithdraw()">↑<span>Withdraw</span></button><button class="act-btn" onclick="openGateway()">💳<span>Gateway</span></button><button class="act-btn" onclick="setPage('users')">👥<span>Users</span></button></div></div>
-          <div class="stats-grid"><div class="stat-box"><div class="stat-lbl">Today Commission</div><div class="stat-val" style="color:#059669;">BDT ${stats.c.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Total Commission</div><div class="stat-val" style="color:#e11d48;">BDT ${u.commission.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Deposit</div><div class="stat-val" style="color:#2563eb;">BDT ${stats.d.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Withdraw</div><div class="stat-val" style="color:#7c3aed;">BDT ${stats.w.toFixed(2)}</div></div></div>
+          <div class="stats-grid"><div class="stat-box"><div class="stat-lbl">Today Commission</div><div class="stat-val" style="color:#059669;">BDT ${stats.c.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Total Commission</div><div class="stat-val" style="color:#e11d48;">BDT ${u.commission.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Add Balance</div><div class="stat-val" style="color:#2563eb;">BDT ${stats.d.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Withdraw</div><div class="stat-val" style="color:#7c3aed;">BDT ${stats.w.toFixed(2)}</div></div></div>
           <div class="section"><div class="card"><div class="row-between" style="margin-bottom:8px;"><b>● Live Activity</b><button class="btn-sm" style="background:#eef2ff;color:#4f46e5;" onclick="setPage('history')">See all ›</button></div>${myTx.length?myTx.slice(0,5).map(txCard).join(''):'<div class="empty">No transactions yet</div>'}</div></div>`;
       } else if(state.page==='history'){
         html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>Transaction History</h3><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">যেকোনো রিকোয়েস্টে ট্যাপ করে বিস্তারিত (Details) দেখুন</div>${myTx.map(txCard).join('')||'<div class="empty">কোনো হিস্টোরি নেই</div>'}</div></div>`;
       } else if(state.page==='vip'){
-        html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>👑 ${u.level}</h3><p style="margin-top:8px;">Completed Withdraws: ${u.completedWithdraws}/5 • Deposit 5% • Withdraw 8%</p></div></div>`;
+        html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>👑 ${u.level}</h3><p style="margin-top:8px;">Completed Withdraws: ${u.completedWithdraws}/5</p></div></div>`;
       } else if(state.page==='users'){
         html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>Partner Sites</h3><div class="grid-2">${PARTNERS.map(p=>`<div class="tx-item" style="text-align:center;font-weight:800;">${p}</div>`).join('')}</div></div></div>`;
       } else {
@@ -230,7 +230,7 @@
                   <label class="cam-btn" title="ছবি বদলান">📷<input type="file" accept="image/*" style="display:none;" onchange="readImg(this.files[0],res=>{currentUser().avatar=res;saveState();render();})"></label>
                 </div>
                 <div>
-                  <h3 style="font-size:20px;">${u.firstName} ${u.lastName} ${badge}</h3>
+                  <h3 style="font-size:20px;">${u.firstName} ${u.lastName}${badge}</h3>
                   <div style="font-size:12px;opacity:.9;">@${u.username}</div>
                   <div class="kyc-pill">${u.kycStatus==='verified'?'✓ KYC ভেরিফাইড':'KYC: '+u.kycStatus}</div>
                 </div>
@@ -281,18 +281,16 @@
     function logoutUser(){ state.loggedIn=false; saveState(); render(); }
 
     function txCard(t){
-      const rate = t.kind.includes('withdraw') ? '8%' : '5%';
-      const comm = t.commission || Math.round(t.amount*(t.kind.includes('withdraw')?0.08:0.05)*100)/100;
+      const hasComm = typeof t.commission === 'number' && t.commission > 0;
+      const commText = hasComm ? ` • Comm: ৳${t.commission}` : '';
       return `<div class="tx-item" onclick="openTxDetails('${t.id}')">
         <div class="row-between"><b>${t.title}</b><span class="status ${t.status.includes('pending')?'pending':t.status}">${t.status}</span></div>
-        <div style="font-size:12px;color:#6b7280;margin-top:4px;">${t.method} • ${t.number} • <b>BDT ${Number(t.amount).toLocaleString()}</b> • Comm ${rate} (৳${comm})</div>
-        ${t.kind==='admin_withdraw'&&t.status==='pending'?`<div style="display:flex;gap:8px;margin-top:8px;" onclick="event.stopPropagation()"><button class="btn-sm btn-ok" style="flex:1" onclick="submitProof('${t.id}')">TrxID ও ছবি দিন</button><button class="btn-sm btn-err" style="flex:1" onclick="rejectWithdraw('${t.id}')">Reject</button></div>`:''}
+        <div style="font-size:12px;color:#6b7280;margin-top:4px;">${t.method} • ${t.number} • <b>BDT${Number(t.amount).toLocaleString()}</b>${commText}</div>${t.kind==='admin_withdraw'&&t.status==='pending'?`<div style="display:flex;gap:8px;margin-top:8px;" onclick="event.stopPropagation()"><button class="btn-sm btn-ok" style="flex:1" onclick="submitProof('${t.id}')">TrxID ও ছবি দিন</button><button class="btn-sm btn-err" style="flex:1" onclick="rejectWithdraw('${t.id}')">Reject</button></div>`:''}
       </div>`;
     }
     function openTxDetails(id){
       const t=state.transactions.find(x=>x.id===id); if(!t)return;
-      const rate = t.kind.includes('withdraw') ? '8%' : '5%';
-      const comm = t.commission || Math.round(t.amount*(t.kind.includes('withdraw')?0.08:0.05)*100)/100;
+      const commVal = t.commission ? `${t.kind==='admin_withdraw'?'8\%':'5\%'} (৳${t.commission})` : '৳0.00';
       openModal(`
         <div class="detail-hdr">
           <button class="icon-btn" onclick="closeModal()">←</button>
@@ -305,23 +303,22 @@
           <div class="detail-row"><span class="detail-lbl">AMOUNT</span><span class="detail-val" style="color:#059669;">BDT ${Number(t.amount).toLocaleString()}</span></div>
           <div class="detail-row"><span class="detail-lbl">STATUS</span><span class="status ${t.status.includes('pending')?'pending':t.status}">• ${t.status}</span></div>
           <div class="detail-row"><span class="detail-lbl">DATE</span><span class="detail-val">${t.date||''}</span></div>
-          <div class="detail-row"><span class="detail-lbl">COMMISSION</span><span class="detail-val" style="color:#059669;">${rate} (৳${comm})</span></div>
-          <div class="detail-row"><span class="detail-lbl">PARTNER / TRX</span><span class="detail-val">${t.partner||'EWP'} • ${t.trx||'N/A'}</span></div>
-          ${t.proofImg?`<img class="kyc-preview" src="${t.proofImg}" alt="proof">`:''}
+          <div class="detail-row"><span class="detail-lbl">COMMISSION</span><span class="detail-val" style="color:#059669;">${commVal}</span></div>
+          <div class="detail-row"><span class="detail-lbl">PARTNER / TRX</span><span class="detail-val">${t.partner||'EWP'} • ${t.trx\vert{}\vert{}'N/A'}</span></div>${t.proofImg?`<img class="kyc-preview" src="${t.proofImg}" alt="proof">`:''}
           ${t.kind==='admin_withdraw'&&t.status==='pending'?`<div class="grid-2" style="margin-top:10px;"><button class="btn-sm btn-ok" onclick="submitProof('${t.id}')">TrxID ও ছবি দিন</button><button class="btn-sm btn-err" onclick="rejectWithdraw('${t.id}')">Reject</button></div>`:''}
         </div>
       `);
     }
 
-    function openAddBalance(){ openModal(`<div class="sheet-pad"><h3>Add Balance (2,000–20,000)</h3><p style="font-size:12px;margin:8px 0;">bKash: <b>${state.adminNumbers.bkash}</b> | Nagad: <b>${state.adminNumbers.nagad}</b></p><select id="m"><option>bKash</option><option>Nagad</option></select><input class="input" id="a" type="number" placeholder="2000 - 20000"><input class="input" id="x" placeholder="Transaction ID"><input class="input" id="pimg" type="file" accept="image/*"><button class="btn" onclick="saveAdd()">সাবমিট রিকোয়েস্ট</button></div>`); }
+    function openAddBalance(){ openModal(`<div class="sheet-pad"><h3>Add Balance (2,000–20,000)</h3><p style="font-size:12px;margin:8px 0;">bKash: <b>${state.adminNumbers.bkash}</b> \vert{} Nagad: <b>${state.adminNumbers.nagad}</b></p><select id="m"><option>bKash</option><option>Nagad</option></select><input class="input" id="a" type="number" placeholder="2000 - 20000"><input class="input" id="x" placeholder="Transaction ID"><input class="input" id="pimg" type="file" accept="image/*"><button class="btn" onclick="saveAdd()">সাবমিট রিকোয়েস্ট</button></div>`); }
     function saveAdd(){
       const a=+document.getElementById('a').value, x=document.getElementById('x').value.trim(), f=document.getElementById('pimg').files[0];
       if(a<2000||a>20000||!x)return showToast('২,০০০–২০,০০০ ও TrxID দিন');
-      const pushTx=(img)=>state.transactions.unshift({id:'TX-'+Date.now().toString().slice(-6),userId:currentUser().id,kind:'add_balance',title:'Deposit Request',method:document.getElementById('m').value,number:state.adminNumbers.bkash,amount:a,commission:Math.round(a*0.05*100)/100,trx:x,proofImg:img||'',date:new Date().toLocaleString('en-GB'),status:'pending'});
+      const pushTx=(img)=>state.transactions.unshift({id:'TX-'+Date.now().toString().slice(-6),userId:currentUser().id,kind:'add_balance',title:'Add Balance',method:document.getElementById('m').value,number:state.adminNumbers.bkash,amount:a,commission:0,trx:x,proofImg:img||'',date:new Date().toLocaleString('en-GB'),status:'pending'});
       if(f) readImg(f,img=>{pushTx(img);saveState();closeModal();render();}); else {pushTx('');saveState();closeModal();render();}
     }
     function openWithdraw(){ openModal(`<div class="sheet-pad"><h3>Withdraw</h3><select id="wm"><option value="main">Main Balance (Min 10,000)</option><option value="comm">Commission Balance (500–20,000)</option></select><select id="wmt"><option>bKash Personal</option><option>Nagad Personal</option></select><input class="input" id="wn" placeholder="01XXXXXXXXX"><input class="input" id="wa" type="number" placeholder="Amount"><button class="btn" onclick="saveW()">উইথড্র রিকোয়েস্ট পাঠান</button></div>`); }
-    function saveW(){ const wm=document.getElementById('wm').value,wn=document.getElementById('wn').value.trim(),wa=+document.getElementById('wa').value; if(!wn||(wm==='main'&&wa<10000)||(wm==='comm'&&(wa<500||wa>20000)))return showToast('লিমিট বা নম্বর ঠিক নয়'); state.transactions.unshift({id:'WD-'+Date.now().toString().slice(-6),userId:currentUser().id,kind:'withdraw',title:'Withdraw Request',method:document.getElementById('wmt').value,number:wn,amount:wa,commission:Math.round(wa*0.08*100)/100,date:new Date().toLocaleString('en-GB'),status:'pending'}); saveState(); closeModal(); render(); }
+    function saveW(){ const wm=document.getElementById('wm').value,wn=document.getElementById('wn').value.trim(),wa=+document.getElementById('wa').value; if(!wn||(wm==='main'&&wa<10000)||(wm==='comm'&&(wa<500||wa>20000)))return showToast('লিমিট বা নম্বর ঠিক নয়'); state.transactions.unshift({id:'WD-'+Date.now().toString().slice(-6),userId:currentUser().id,kind:'withdraw',title:'Withdraw',method:document.getElementById('wmt').value,number:wn,amount:wa,commission:0,date:new Date().toLocaleString('en-GB'),status:'pending'}); saveState(); closeModal(); render(); }
     function openGateway(){ openModal(`<div class="sheet-pad"><h3>Payment Gateway</h3><select id="gm"><option>bKash Personal</option><option>Nagad Personal</option></select><input class="input" id="gn" placeholder="Account Name"><input class="input" id="gp" placeholder="01XXXXXXXXX"><button class="btn" style="margin-bottom:10px;" onclick="saveG()">Active করে যুক্ত করুন</button>${state.gateways.map((g,i)=>`<div class="tx-item row-between"><span><b>${g.method}</b> • ${g.number}</span><button class="btn-sm ${g.active?'btn-ok':'btn-err'}" onclick="state.gateways[${i}].active=!state.gateways[${i}].active;saveState();openGateway()">${g.active?'Active':'Inactive'}</button></div>`).join('')}</div>`); }
     function saveG(){ const n=document.getElementById('gn').value.trim(),p=document.getElementById('gp').value.trim(); if(!n||!p)return showToast('নাম ও নম্বর দিন'); state.gateways.push({id:'gw'+Date.now(),method:document.getElementById('gm').value,name:n,number:p,active:true}); saveState(); openGateway(); }
     function openKyc(){
@@ -382,33 +379,8 @@
         </div>`).join('');
       const txHtml=state.transactions.filter(t=>t.status.includes('pending')).map(t=>`
         <div class="tx-item" onclick="openTxDetails('${t.id}')">
-          <div class="row-between"><b>${t.title} • ${t.userId}</b><span class="status pending">${t.status}</span></div>
-          <div style="font-size:12px;color:#6b7280;">BDT ${t.amount} • ${t.method} • ${t.number} ${t.trx?'• Trx: '+t.trx:''}</div>
+          <div class="row-between"><b>${t.title} •${t.userId}</b><span class="status pending">${t.status}</span></div>
+          <div style="font-size:12px;color:#6b7280;">BDT ${t.amount} •${t.method} • ${t.number}${t.trx?'• Trx: '+t.trx:''}</div>
           ${t.proofImg?`<img class="kyc-preview" src="${t.proofImg}" alt="proof">`:''}
           <div style="display:flex;gap:8px;margin-top:8px;" onclick="event.stopPropagation()">
-            <button class="btn-sm btn-ok" style="flex:1;" onclick="decide('${t.id}','approved')">Approve</button>
-            <button class="btn-sm btn-err" style="flex:1;" onclick="decide('${t.id}','rejected')">Reject</button>
-          </div>
-        </div>`).join('');
-      return `<div class="card"><h4>Pending Approvals</h4>${(kycHtml+txHtml)||'<div class="empty">কোনো পেন্ডিং রিকোয়েস্ট নেই</div>'}</div>`;
-    }
-    function sendReq(){
-      const uid=ru.value, k=rt.value, a=+ra.value;
-      if(!a)return showToast('পরিমাণ দিন');
-      state.transactions.unshift({id:'REQ-'+Math.floor(100000+Math.random()*900000),userId:uid,kind:k,title:k==='admin_withdraw'?'Withdraw Request':'Deposit Request',partner:rp.value,method:rm.value,number:rn.value.trim(),amount:a,commission:Math.round(a*(k==='admin_withdraw'?0.08:0.05)*100)/100,date:new Date().toLocaleString('en-GB'),status:'pending'});
-      saveState(); showToast('রিকোয়েস্ট পাঠানো হয়েছে');
-    }
-    function decide(id,st){
-      const t=state.transactions.find(x=>x.id===id); if(!t)return;
-      t.status=st;
-      const u=state.users.find(x=>x.id===t.userId)||currentUser();
-      if(st==='approved'){
-        if(t.kind.includes('deposit')||t.kind==='add_balance') u.wallet+=t.amount;
-        else{ u.completedWithdraws+=1; u.commission+=t.commission||0; }
-      }
-      saveState(); showToast('Status: '+st); render();
-    }
-    render();
-  </script>
-</body>
-</html>
+            <button class="btn
