@@ -5,60 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E Wallet Pay & Admin 34</title>
   <style>
-    :root {
-      --p1: #6d4aff; --p2: #4f46e5; --bg: #f4f5fb; --card: #ffffff;
-      --text: #141622; --muted: #6b7280; --border: #e5e7eb;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #10121d; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-    .topbar { width: 100%; max-width: 480px; background: #171929; color: #fff; padding: 10px 12px; display: flex; gap: 8px; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
-    .topbar-left { display: flex; gap: 6px; }
-    .pill { border: 0; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; background: #262a42; color: #cbd5e1; }
-    .pill.active { background: #7c3aed; color: #fff; }
-    .pill.reset { background: #be123c; color: #fff; }
-    .shell { width: 100%; max-width: 480px; background: var(--bg); min-height: calc(100vh - 52px); position: relative; padding-bottom: 88px; }
-    .hero-hdr { background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; padding: 16px 16px 76px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.14); color: #fff; font-size: 16px; cursor: pointer; display: grid; place-items: center; position: relative; }
-    .badge-dot { position: absolute; top: -3px; right: -3px; background: #22c55e; color: #052e16; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
-    .pro-tag { background: rgba(255,255,255,.2); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .wallet-card { margin: -60px 14px 14px; background: linear-gradient(145deg, #5b4bff, #7c3aed); color: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 14px 30px rgba(79,70,229,.28); }
-    .balance-big { font-size: 28px; font-weight: 800; margin: 8px 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .mini-chip { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
-    .actions-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .act-btn { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); border-radius: 14px; padding: 10px 4px; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 14px; }
-    .stat-box { background: var(--card); border-radius: 16px; padding: 14px; }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 17px; font-weight: 800; margin-top: 6px; }
-    .section { padding: 0 14px 14px; }
-    .card { background: var(--card); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
-    .empty { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 13px; }
-    .tx-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; background: #fafafe; }
-    .status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
-    .pending { background: #fef3c7; color: #92400e; }
-    .approved { background: #d1fae5; color: #065f46; }
-    .rejected { background: #ffe4e6; color: #9f1239; }
-    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; }
-    .btn-sm { padding: 7px 10px; border-radius: 10px; border: 0; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-ok { background: #059669; color: #fff; }
-    .btn-err { background: #e11d48; color: #fff; }
-    .input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; margin-top: 6px; margin-bottom: 10px; background: #fff; }
-    .tg-float { position: fixed; right: calc(50% - min(50vw, 240px) + 16px); bottom: 84px; width: 52px; height: 52px; border-radius: 50%; background: #0088cc; color: #fff; border: 3px solid #fff; font-size: 22px; cursor: pointer; z-index: 40; display: grid; place-items: center; }
-    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 45; }
-    .nav-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .nav-btn.active { color: var(--p1); }
-    .vip-btn { margin-top: -22px; background: linear-gradient(135deg, #f97316, #ec4899); color: #fff !important; width: 52px; height: 52px; border-radius: 50%; justify-self: center; }
-    .drawer-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: flex-end; justify-content: center; z-index: 70; }
-    .drawer-backdrop.open, .modal-backdrop.open { display: flex; }
-    .sheet { width: 100%; max-width: 480px; background: #fff; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 18px; max-height: 88vh; overflow-y: auto; }
-    .partners-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
-    .p-badge { padding: 11px; border-radius: 12px; color: #fff; font-weight: 800; font-size: 13px; text-align: center; }
-    .verified-blue { color: #2563eb; font-weight: 800; margin-left: 4px; }
-    .tabs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .tab-btn { padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; font-weight: 700; cursor: pointer; }
-    .tab-btn.active { border-color: var(--p1); background: #eef2ff; color: var(--p1); }
-    .toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 90; display: none; }
+    :root { --p1:#6d4aff; --p2:#4f46e5; --bg:#f4f5fb; --card:#fff; --text:#141622; --muted:#6b7280; --border:#e5e7eb; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:#10121d; color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+    .topbar { width:100%; max-width:480px; background:#171929; color:#fff; padding:10px 12px; display:flex; gap:8px; justify-content:space-between; position:sticky; top:0; z-index:50; }
+    .topbar-left { display:flex; gap:6px; }
+    .pill { border:0; border-radius:999px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; background:#262a42; color:#cbd5e1; }
+    .pill.active { background:#7c3aed; color:#fff; }
+    .pill.reset { background:#be123c; color:#fff; }
+    .shell { width:100%; max-width:480px; background:var(--bg); min-height:calc(100vh - 52px); position:relative; padding-bottom:92px; }
+    .hero-hdr { background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff; padding:16px 16px 76px; border-bottom-left-radius:26px; border-bottom-right-radius:26px; }
+    .row-between { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .icon-btn { width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:#fff; font-size:16px; cursor:pointer; display:grid; place-items:center; position:relative; }
+    .badge-dot { position:absolute; top:-3px; right:-3px; background:#22c55e; color:#052e16; font-size:10px; font-weight:800; padding:1px 5px; border-radius:999px; }
+    .pro-tag { background:rgba(255,255,255,.2); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .wallet-card { margin:-60px 14px 14px; background:linear-gradient(145deg,#5b4bff,#7c3aed); color:#fff; border-radius:22px; padding:18px; box-shadow:0 14px 30px rgba(79,70,229,.28); }
+    .balance-big { font-size:26px; font-weight:800; margin:8px 0 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .mini-chip { background:rgba(255,255,255,.16); border:0; color:#fff; padding:5px 10px; border-radius:999px; font-size:12px; cursor:pointer; }
+    .actions-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .act-btn { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:10px 4px; color:#fff; font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 14px 14px; }
+    .stat-box { background:var(--card); border-radius:16px; padding:14px; box-shadow:0 4px 14px rgba(15,23,42,.05); }
+    .stat-lbl { font-size:12px; color:var(--muted); }
+    .stat-val { font-size:16px; font-weight:800; margin-top:6px; }
+    .section { padding:0 14px 14px; }
+    .card { background:var(--card); border-radius:18px; padding:14px; box-shadow:0 4px 14px rgba(15,23,42,.05); margin-bottom:10px; }
+    .empty { text-align:center; color:var(--muted); padding:20px 10px; font-size:13px; }
+    .tx-item { border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:8px; background:#fafafe; }
+    .status { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; }
+    .pending { background:#fef3c7; color:#92400e; }
+    .approved { background:#d1fae5; color:#065f46; }
+    .rejected { background:#ffe4e6; color:#9f1239; }
+    .btn { width:100%; border:0; border-radius:12px; padding:12px; font-weight:700; font-size:14px; cursor:pointer; background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff; }
+    .btn-sm { padding:7px 10px; border-radius:10px; border:0; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-ok { background:#059669; color:#fff; }
+    .btn-err { background:#e11d48; color:#fff; }
+    .input,select { width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:12px; font-size:14px; margin-top:6px; margin-bottom:10px; background:#fff; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .tg-float { position:fixed; right:calc(50% - min(50vw,240px) + 16px); bottom:84px; width:52px; height:52px; border-radius:50%; background:#0088cc; color:#fff; border:3px solid #fff; font-size:22px; cursor:pointer; z-index:40; display:grid; place-items:center; }
+    .tg-float::after { content:""; position:absolute; width:13px; height:13px; background:#22c55e; border:2px solid #fff; border-radius:50%; top:1px; right:1px; }
+    .bottom-nav { position:fixed; bottom:0; width:100%; max-width:480px; background:#fff; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(5,1fr); padding:8px 4px; z-index:45; }
+    .nav-btn { background:none; border:0; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .nav-btn.active { color:var(--p1); }
+    .vip-btn { margin-top:-22px; background:linear-gradient(135deg,#f97316,#ec4899); color:#fff!important; width:52px; height:52px; border-radius:50%; justify-self:center; }
+    .drawer-backdrop,.modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.58); display:none; align-items:flex-end; justify-content:center; z-index:70; }
+    .drawer-backdrop.open,.modal-backdrop.open { display:flex; }
+    .sheet { width:100%; max-width:480px; background:#fff; border-top-left-radius:22px; border-top-right-radius:22px; padding:18px; max-height:88vh; overflow-y:auto; }
+    .partners-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 14px; }
+    .p-badge { padding:11px; border-radius:12px; color:#fff; font-weight:800; font-size:13px; text-align:center; }
+    .verified-blue { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; background:#2563eb; color:#fff; font-size:11px; margin-left:4px; vertical-align:middle; }
+    .avatar { width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #fff; background:rgba(255,255,255,.22); display:grid; place-items:center; font-size:22px; font-weight:800; color:#fff; }
+    .tabs-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .tab-btn { padding:10px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:700; cursor:pointer; }
+    .tab-btn.active { border-color:var(--p1); background:#eef2ff; color:var(--p1); }
+    .info-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; }
+    .toast { position:fixed; top:62px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:9px 16px; border-radius:999px; font-size:12px; font-weight:700; z-index:90; display:none; }
   </style>
 </head>
 <body>
@@ -71,7 +72,7 @@
   </div>
   <div class="toast" id="toast"></div>
   <div class="shell" id="appRoot"></div>
-  <button class="tg-float" onclick="openSupport()">✈</button>
+  <button class="tg-float" title="Telegram Support @ewallatpay" onclick="openSupport()">✈</button>
   <nav class="bottom-nav" id="userNav">
     <button class="nav-btn active" data-page="home" onclick="setPage('home')">🏠<span>হোম</span></button>
     <button class="nav-btn" data-page="history" onclick="setPage('history')">🧾<span>হিস্টোরি</span></button>
@@ -79,92 +80,250 @@
     <button class="nav-btn" data-page="users" onclick="setPage('users')">👥<span>ইউজার</span></button>
     <button class="nav-btn" data-page="account" onclick="setPage('account')">👤<span>অ্যাকাউন্ট</span></button>
   </nav>
+
   <div class="drawer-backdrop" id="menuDrawer" onclick="if(event.target===this)closeDrawer()">
     <div class="sheet">
       <div class="row-between" style="margin-bottom:10px;">
-        <div><h3>E Wallet Pay</h3><div style="font-size:12px;color:#0284c7;font-weight:700;">Support: <a href="https://t.me/ewallatpay" target="_blank">@ewallatpay</a></div></div>
+        <div><h3>E Wallet Pay</h3><div style="font-size:12px;color:#0284c7;font-weight:700;">Support: <a href="https://t.me/ewallatpay" target="_blank" rel="noopener">@ewallatpay</a></div></div>
         <button class="btn-sm" onclick="closeDrawer()">✕</button>
       </div>
+      <div style="font-size:13px;font-weight:700;color:#475569;">Partners (English)</div>
       <div class="partners-grid">
-        <div class="p-badge" style="background:#7c3aed">CK44</div>
-        <div class="p-badge" style="background:#f97316">BAJI777</div>
-        <div class="p-badge" style="background:#10b981">BD GAME</div>
-        <div class="p-badge" style="background:#ec4899">TK1971</div>
-        <div class="p-badge" style="background:#3b82f6">999BET</div>
-        <div class="p-badge" style="background:#a855f7">222BD</div>
-        <div class="p-badge" style="background:#06b6d4">1WIN</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">CK44</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#f97316,#ea580c)">BAJI777</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#10b981,#0d9488)">BD GAME</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#ec4899,#e11d48)">TK1971</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#3b82f6,#2563eb)">999BET</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#a855f7,#7e22ce)">222BD</div>
+        <div class="p-badge" style="background:linear-gradient(135deg,#06b6d4,#0284c7)">1WIN</div>
       </div>
+      <div class="card" style="box-shadow:none;border:1px solid var(--border);"><div style="font-weight:700;margin-bottom:4px;">অ্যাপ পলিসি ও শর্তাবলী</div><p style="font-size:13px;color:var(--muted);">ডিপোজিট ও উইথড্র রিকোয়েস্ট Admin 34 থেকে যাচাই করে অনুমোদন করা হয়। KYC হলে ব্লু টিক যুক্ত হয়।</p></div>
       <button class="btn" onclick="openSupport()">Telegram Support (@ewallatpay)</button>
     </div>
   </div>
   <div class="modal-backdrop" id="modalBox" onclick="if(event.target===this)closeModal()"><div class="sheet" id="modalContent"></div></div>
+
   <script>
-    const STORAGE_KEY = 'ewp_admin34_v1';
-    const PARTNERS = ['222bd', 'CK44', 'TK1971', '999BET', 'BAJI777', 'BD GAME', '1WIN'];
-    const defaultState = () => ({
-      portal: 'user', page: 'home', adminLoggedIn: false, adminTab: 'send', hideBalance: false,
-      adminNumbers: { bkash: '01838174153', nagad: '01626675078' },
-      user: { id: 'EW-483918', name: 'Mdkawsar', username: 'kawsar007', phone: '01700000000', email: 'user@example.com', wallet: 20000, commission: 0, level: 'VIP PRO', completedWithdraws: 1, kycStatus: 'unverified' },
-      gateways: [{ id: 'gw1', method: 'bKash Personal', name: 'Mdkawsar', number: '01838174153', active: true }],
-      transactions: []
-    });
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState();
-    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const resetDemo = () => { state = defaultState(); saveState(); showToast('রিসেট হয়েছে'); render(); };
-    const showToast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2000); };
-    const copyText = (x) => { navigator.clipboard?.writeText(x).catch(() => {}); showToast('কপি: ' + x); };
-    const switchPortal = (p) => { state.portal = p; saveState(); render(); };
-    const setPage = (g) => { state.page = g; saveState(); render(); };
-    const openDrawer = () => document.getElementById('menuDrawer').classList.add('open');
-    const closeDrawer = () => document.getElementById('menuDrawer').classList.remove('open');
-    const openModal = (h) => { document.getElementById('modalContent').innerHTML = h; document.getElementById('modalBox').classList.add('open'); };
-    const closeModal = () => document.getElementById('modalBox').classList.remove('open');
-    const openSupport = () => { closeDrawer(); openModal(`<h3>Telegram Support</h3><p style="margin:10px 0;">Username: <b>@ewallatpay</b></p><a class="btn" style="display:block;text-align:center;text-decoration:none;" href="https://t.me/ewallatpay" target="_blank">Open Telegram</a>`); };
-    function render() {
-      document.getElementById('tabUserApp').classList.toggle('active', state.portal === 'user');
-      document.getElementById('tabAdminApp').classList.toggle('active', state.portal === 'admin');
-      document.getElementById('userNav').style.display = state.portal === 'user' ? 'grid' : 'none';
-      state.portal === 'admin' ? renderAdmin() : renderUser();
+    const STORAGE_KEY = 'ewp_admin34_full_v1';
+    const PARTNERS = ['222bd','CK44','TK1971','999BET','BAJI777','BD GAME','1WIN'];
+    function defaultState() {
+      return {
+        portal:'user', page:'home', authMode:'login', loggedIn:false,
+        adminLoggedIn:false, adminTab:'send', hideBalance:false, showContact:false,
+        adminNumbers:{ bkash:'01838174153', nagad:'01626675078' },
+        users:[{
+          id:'EW-483918', firstName:'Md', lastName:'Kawsar', username:'kawsar007',
+          phone:'01700000000', email:'kawsar@example.com', password:'user123',
+          wallet:20000, commission:0, level:'VIP PRO', completedWithdraws:1,
+          kycStatus:'unverified', avatar:''
+        }],
+        activeUserId:'EW-483918',
+        gateways:[{ id:'gw1', method:'bKash Personal', name:'Md Kawsar', number:'01838174153', active:true }],
+        transactions:[]
+      };
     }
-    function renderUser() {
-      const u = state.user, badge = u.kycStatus === 'verified' ? '<span class="verified-blue">✔</span>' : '';
-      const bal = state.hideBalance ? '••••••••' : `BDT ${Number(u.wallet).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-      const stats = state.transactions.filter(t => t.status === 'approved').reduce((a, t) => {
-        if (t.commission) a.c += t.commission;
-        if (t.kind.includes('deposit') || t.kind === 'add_balance') a.d += t.amount;
-        if (t.kind.includes('withdraw')) a.w += t.amount;
+    let state = loadState();
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); return r?{...defaultState(),...JSON.parse(r)}:defaultState(); }catch{ return defaultState(); } }
+    function saveState(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
+    function resetDemo(){ localStorage.removeItem(STORAGE_KEY); state=defaultState(); saveState(); showToast('ডেমো রিসেট হয়েছে'); render(); }
+    function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(window._tt); window._tt=setTimeout(()=>t.style.display='none',2200); }
+    function copyText(x){ navigator.clipboard?.writeText(x).catch(()=>{}); showToast('কপি হয়েছে: '+x); }
+    function currentUser(){ return state.users.find(u=>u.id===state.activeUserId) || state.users[0]; }
+    function switchPortal(p){ state.portal=p; saveState(); render(); }
+    function setPage(g){ state.page=g; saveState(); render(); }
+    function openDrawer(){ document.getElementById('menuDrawer').classList.add('open'); }
+    function closeDrawer(){ document.getElementById('menuDrawer').classList.remove('open'); }
+    function openModal(h){ document.getElementById('modalContent').innerHTML=h; document.getElementById('modalBox').classList.add('open'); }
+    function closeModal(){ document.getElementById('modalBox').classList.remove('open'); }
+    function openSupport(){ closeDrawer(); openModal(`<h3>Telegram Support</h3><p style="margin:10px 0;">Username: <b>@ewallatpay</b></p><a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;" href="https://t.me/ewallatpay" target="_blank" rel="noopener">Open Telegram (@ewallatpay)</a><button class="btn-sm" style="width:100%;background:#e5e7eb;" onclick="closeModal()">বন্ধ করুন</button>`); }
+
+    function render(){
+      document.getElementById('tabUserApp').classList.toggle('active',state.portal==='user');
+      document.getElementById('tabAdminApp').classList.toggle('active',state.portal==='admin');
+      const showNav = state.portal==='user' && state.loggedIn;
+      document.getElementById('userNav').style.display = showNav ? 'grid' : 'none';
+      document.querySelector('.tg-float').style.display = showNav ? 'grid' : 'none';
+      if(state.portal==='admin') renderAdmin(); else renderUser();
+    }
+
+    function renderUser(){
+      if(!state.loggedIn){
+        const isReg = state.authMode==='register';
+        document.getElementById('appRoot').innerHTML=`
+          <div class="hero-hdr" style="padding-bottom:32px;border-radius:0 0 26px 26px;text-align:center;">
+            <div class="avatar" style="margin:0 auto 10px;">EW</div>
+            <h2>E Wallet Pay</h2>
+            <div style="font-size:12px;opacity:.9;">নিরাপদ ও দ্রুত ডিজিটাল পেমেন্ট ওয়ালেট</div>
+          </div>
+          <div class="section" style="margin-top:-18px;">
+            <div class="card">
+              <div class="tabs-2">
+                <button class="tab-btn ${!isReg?'active':''}" onclick="state.authMode='login';render()">লগইন (Login)</button>
+                <button class="tab-btn ${isReg?'active':''}" onclick="state.authMode='register';render()">রেজিস্টার (Register)</button>
+              </div>
+              ${isReg ? `
+                <div class="grid-2">
+                  <input class="input" id="rFirst" placeholder="First Name (Rahim)" />
+                  <input class="input" id="rLast" placeholder="Last Name (Ahmed)" />
+                </div>
+                <input class="input" id="rPhone" placeholder="ফোন নাম্বার (017XXXXXXXX)" />
+                <input class="input" id="rEmail" placeholder="জিমেইল (example@gmail.com)" />
+                <input class="input" id="rPass" type="password" placeholder="পাসওয়ার্ড (Password)" />
+                <button class="btn" onclick="registerUser()">অ্যাকাউন্ট তৈরি করুন (Register)</button>
+              ` : `
+                <input class="input" id="lId" value="${currentUser().phone}" placeholder="ফোন নাম্বার বা জিমেইল" />
+                <input class="input" id="lPass" type="password" value="${currentUser().password}" placeholder="পাসওয়ার্ড" />
+                <button class="btn" onclick="loginUser()">লগইন করুন (Login)</button>
+                <div style="font-size:12px;color:var(--muted);margin-top:8px;">ডেমো ইউজার: 01700000000 / user123</div>
+              `}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const u = currentUser();
+      const badge = u.kycStatus==='verified' ? '<span class="verified-blue" title="KYC Verified">✔</span>' : '';
+      const bal = state.hideBalance ? '••••••••' : `BDT ${Number(u.wallet).toLocaleString('en-US',{minimumFractionDigits:2})}`;
+      const myTx = state.transactions.filter(t=>t.userId===u.id);
+      const stats = myTx.filter(t=>t.status==='approved').reduce((a,t)=>{
+        if(t.commission) a.c+=t.commission;
+        if(t.kind.includes('deposit')||t.kind==='add_balance') a.d+=t.amount;
+        if(t.kind.includes('withdraw')) a.w+=t.amount;
         return a;
-      }, { c: 0, d: 0, w: 0 });
-      let html = '';
-      if (state.page === 'home') {
-        html = `
-          <div class="hero-hdr"><div class="row-between"><div style="display:flex;gap:10px;align-items:center;"><button class="icon-btn" onclick="openDrawer()">☰</button><div><div style="font-size:12px;">Hello, ${u.username}</div><div style="font-size:16px;font-weight:800;">Welcome Back! ${badge} <span class="pro-tag">👑 PRO</span></div></div></div><button class="icon-btn" onclick="setPage('history')">🔔<span class="badge-dot">${state.transactions.filter(t=>t.status==='pending').length}</span></button></div></div>
+      },{c:0,d:0,w:0});
+      document.querySelectorAll('#userNav .nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
+
+      let html='';
+      if(state.page==='home'){
+        html=`
+          <div class="hero-hdr"><div class="row-between"><div style="display:flex;gap:10px;align-items:center;"><button class="icon-btn" onclick="openDrawer()">☰</button><div><div style="font-size:12px;">Hello, ${u.username}</div><div style="font-size:16px;font-weight:800;">Welcome Back! ${badge} <span class="pro-tag">👑 PRO</span></div></div></div><button class="icon-btn" onclick="setPage('history')">🔔<span class="badge-dot">${myTx.filter(t=>t.status==='pending').length}</span></button></div></div>
           <div class="wallet-card"><div class="row-between"><span>✦ Wallet Balance</span><span class="mini-chip">Withdraw: ${u.completedWithdraws}/5</span></div><div class="balance-big"><span>${bal}</span><button class="mini-chip" onclick="state.hideBalance=!state.hideBalance;saveState();render()">👁</button><button class="mini-chip" onclick="copyText('${u.id}')">${u.id}</button></div><div class="actions-4"><button class="act-btn" onclick="openAddBalance()">⊕<span>Add</span></button><button class="act-btn" onclick="openWithdraw()">↑<span>Withdraw</span></button><button class="act-btn" onclick="openGateway()">💳<span>Gateway</span></button><button class="act-btn" onclick="setPage('users')">👥<span>Users</span></button></div></div>
-          <div class="stats-grid"><div class="stat-box"><div class="stat-lbl">Today Commission</div><div class="stat-val">BDT ${stats.c.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Total Commission</div><div class="stat-val">BDT ${u.commission.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Deposit</div><div class="stat-val">BDT ${stats.d.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Withdraw</div><div class="stat-val">BDT ${stats.w.toFixed(2)}</div></div></div>
-          <div class="section"><div class="card"><b>● Live Activity</b><div style="margin-top:8px;">${state.transactions.length ? state.transactions.slice(0,5).map(txCard).join('') : '<div class="empty">No transactions yet</div>'}</div></div></div>`;
-      } else if (state.page === 'history') html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>History</h3>${state.transactions.map(txCard).join('') || '<div class="empty">Empty</div>'}</div></div>`;
-      else if (state.page === 'vip') html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>👑 ${u.level}</h3><p style="margin-top:8px;">Completed Withdraws: ${u.completedWithdraws}/5</p></div></div>`;
-      else if (state.page === 'users') html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>Partners</h3><div class="partners-grid">${PARTNERS.map(p=>`<div class="p-badge" style="background:#4f46e5">${p}</div>`).join('')}</div></div></div>`;
-      else html = `<div class="section" style="padding-top:14px;"><div class="card"><h3>${u.name} ${badge}</h3><p style="margin:8px 0;">ID: ${u.id} • KYC: ${u.kycStatus}</p><button class="btn" onclick="openKyc()">NID KYC আপলোড</button></div></div>`;
-      document.getElementById('appRoot').innerHTML = html;
+          <div class="stats-grid"><div class="stat-box"><div class="stat-lbl">Today Commission</div><div class="stat-val" style="color:#059669;">BDT ${stats.c.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Total Commission</div><div class="stat-val" style="color:#e11d48;">BDT ${u.commission.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Deposit</div><div class="stat-val" style="color:#2563eb;">BDT ${stats.d.toFixed(2)}</div></div><div class="stat-box"><div class="stat-lbl">Today Withdraw</div><div class="stat-val" style="color:#7c3aed;">BDT ${stats.w.toFixed(2)}</div></div></div>
+          <div class="section"><div class="card"><div class="row-between" style="margin-bottom:8px;"><b>● Live Activity</b><button class="btn-sm" style="background:#eef2ff;color:#4f46e5;" onclick="setPage('history')">See all ›</button></div>${myTx.length?myTx.slice(0,5).map(txCard).join(''):'<div class="empty">No transactions yet</div>'}</div></div>`;
+      } else if(state.page==='history'){
+        html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>Transaction History</h3>${myTx.map(txCard).join('')||'<div class="empty">কোনো হিস্টোরি নেই</div>'}</div></div>`;
+      } else if(state.page==='vip'){
+        html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>👑 ${u.level}</h3><p style="margin-top:8px;">Completed Withdraws: ${u.completedWithdraws}/5 • Deposit 5% • Withdraw 8%</p></div></div>`;
+      } else if(state.page==='users'){
+        html=`<div class="section" style="padding-top:14px;"><div class="card"><h3>Partner Sites</h3><div class="partners-grid">${PARTNERS.map((p,i)=>`<div class="p-badge" style="background:hsl(${i*48},75%,50%)">${p}</div>`).join('')}</div></div></div>`;
+      } else {
+        const av = u.avatar ? `<img class="avatar" src="${u.avatar}" alt="avatar" />` : `<div class="avatar">${u.firstName[0]||'U'}</div>`;
+        const phoneDisp = state.showContact ? u.phone : u.phone.slice(0,3)+'*******';
+        const mailDisp = state.showContact ? u.email : u.email.replace(/(.{2}).+(@.+)/,'$1*****$2');
+        html=`
+          <div class="hero-hdr" style="padding-bottom:26px;border-radius:0 0 24px 24px;">
+            <div class="row-between">
+              <div style="display:flex;gap:12px;align-items:center;">
+                ${av}
+                <div>
+                  <h3>${u.firstName} ${u.lastName} ${badge}</h3>
+                  <div style="font-size:12px;opacity:.9;">@${u.username} • ${u.kycStatus.toUpperCase()}</div>
+                </div>
+              </div>
+              <label class="mini-chip" style="cursor:pointer;">ছবি বদলান<input type="file" accept="image/*" style="display:none;" onchange="changeAvatar(this)" /></label>
+            </div>
+          </div>
+          <div class="section" style="margin-top:12px;">
+            <div class="card">
+              <div class="info-row"><span>ইউজার আইডি</span><b>${u.id} <button class="mini-chip" style="background:#e5e7eb;color:#111;" onclick="copyText('${u.id}')">কপি</button></b></div>
+              <div class="info-row"><span>ওয়ালেট / কমিশন</span><b>৳${u.wallet} / ৳${u.commission}</b></div>
+              <div class="grid-2" style="margin:12px 0;">
+                <button class="btn-sm btn-ok" onclick="openKyc()">NID KYC আপলোড</button>
+                <button class="btn-sm" style="background:#eef2ff;color:#4f46e5;" onclick="openPassword()">পাসওয়ার্ড সেটিংস</button>
+              </div>
+              <div class="info-row"><span>ফোন</span><span>${phoneDisp}</span></div>
+              <div class="info-row"><span>জিমেইল</span><span>${mailDisp}</span></div>
+              <button class="btn-sm" style="width:100%;background:#f1f5f9;margin-top:8px;" onclick="state.showContact=!state.showContact;render()">${state.showContact?'তথ্য লুকান':'তথ্য দেখুন'}</button>
+              <button class="btn btn-err" style="margin-top:12px;" onclick="logoutUser()">লগ আউট (Logout)</button>
+            </div>
+          </div>`;
+      }
+      document.getElementById('appRoot').innerHTML=html;
     }
-    const txCard = (t) => `<div class="tx-item"><div class="row-between"><b>${t.title}</b><span class="status ${t.status.includes('pending')?'pending':t.status}">${t.status}</span></div><div style="font-size:12px;color:#6b7280;margin-top:4px;">${t.partner||''} ${t.method} • ${t.number} • <b>BDT ${t.amount}</b></div>${t.kind==='admin_withdraw'&&t.status==='pending'?`<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-sm btn-ok" style="flex:1" onclick="submitProof('${t.id}')">TrxID Submit</button><button class="btn-sm btn-err" style="flex:1" onclick="rejectWithdraw('${t.id}')">Reject</button></div>`:''}</div>`;
-    function openAddBalance(){openModal(`<h3>Add Balance (2,000–20,000)</h3><p style="font-size:12px;margin:8px 0;">bKash: <b>${state.adminNumbers.bkash}</b> | Nagad: <b>${state.adminNumbers.nagad}</b></p><select id="m"><option>bKash</option><option>Nagad</option></select><input class="input" id="a" type="number" placeholder="Amount"><input class="input" id="x" placeholder="TrxID"><button class="btn" onclick="saveAdd()">Submit</button>`);}
-    function saveAdd(){const a=+document.getElementById('a').value,x=document.getElementById('x').value.trim();if(a<2000||a>20000||!x)return showToast('২,০০০–২০,০০০ ও TrxID দিন');state.transactions.unshift({id:'TX'+Date.now().toString().slice(-5),kind:'add_balance',title:'Add Balance',method:document.getElementById('m').value,number:state.adminNumbers.bkash,amount:a,status:'pending'});saveState();closeModal();render();}
-    function openWithdraw(){openModal(`<h3>Withdraw</h3><select id="wm"><option value="main">Main (Min 10,000)</option><option value="comm">Commission (500–20,000)</option></select><input class="input" id="wn" placeholder="01XXXXXXXXX"><input class="input" id="wa" type="number" placeholder="Amount"><button class="btn" onclick="saveW()">Send</button>`);}
-    function saveW(){const wm=document.getElementById('wm').value,wn=document.getElementById('wn').value.trim(),wa=+document.getElementById('wa').value;if((wm==='main'&&wa<10000)||(wm==='comm'&&(wa<500||wa>20000)))return showToast('লিমিট ঠিক নয়');state.transactions.unshift({id:'WD'+Date.now().toString().slice(-5),kind:'withdraw',title:'Withdraw',method:'bKash',number:wn,amount:wa,status:'pending'});saveState();closeModal();render();}
-    function openGateway(){openModal(`<h3>Gateway</h3><input class="input" id="gn" placeholder="Name"><input class="input" id="gp" placeholder="01XXXXXXXXX"><button class="btn" onclick="saveG()">Active</button>${state.gateways.map((g,i)=>`<div class="tx-item row-between"><span>${g.number}</span><button class="btn-sm ${g.active?'btn-ok':'btn-err'}" onclick="state.gateways[${i}].active=!state.gateways[${i}].active;saveState();openGateway()">${g.active?'Active':'Inactive'}</button></div>`).join('')}`);}
-    function saveG(){state.gateways.push({method:'bKash',name:document.getElementById('gn').value,number:document.getElementById('gp').value,active:true});saveState();openGateway();}
-    function openKyc(){openModal(`<h3>NID KYC</h3><input class="input" type="file"><input class="input" type="file"><button class="btn" onclick="state.user.kycStatus='pending';saveState();closeModal();render()">Submit</button>`);}
-    function rejectWithdraw(){const c=state.user.completedWithdraws;if(c<5)return openModal(`<h3 style="color:#e11d48;">রিজেক্ট করা যাবে না!</h3><p style="margin:10px 0;">আগে ৫ টি উইথড্র কমপ্লিট করতে হবে। (বর্তমান: ${c} / ৫)</p><button class="btn" onclick="closeModal()">ঠিক আছে</button>`);}
-    function submitProof(id){const t=state.transactions.find(x=>x.id===id);if(t){t.status='pending_admin_review';saveState();render();}}
+
+    function registerUser(){
+      const f=document.getElementById('rFirst').value.trim(), l=document.getElementById('rLast').value.trim(), p=document.getElementById('rPhone').value.trim(), e=document.getElementById('rEmail').value.trim(), pw=document.getElementById('rPass').value.trim();
+      if(!f||!p||!pw) return showToast('নাম, ফোন ও পাসওয়ার্ড দিন');
+      const nu={ id:'EW-'+Math.floor(100000+Math.random()*900000), firstName:f, lastName:l, username:(f+p.slice(-3)).toLowerCase(), phone:p, email:e||'user@mail.com', password:pw, wallet:0, commission:0, level:'Starter', completedWithdraws:0, kycStatus:'unverified', avatar:'' };
+      state.users.push(nu); state.activeUserId=nu.id; state.loggedIn=true; saveState(); showToast('অ্যাকাউন্ট তৈরি হয়েছে'); render();
+    }
+    function loginUser(){
+      const id=document.getElementById('lId').value.trim(), pw=document.getElementById('lPass').value.trim();
+      const found=state.users.find(u=>(u.phone===id||u.email===id)&&u.password===pw);
+      if(!found) return showToast('ভুল ফোন/জিমেইল বা পাসওয়ার্ড');
+      state.activeUserId=found.id; state.loggedIn=true; saveState(); showToast('স্বাগতম '+found.firstName); render();
+    }
+    function logoutUser(){ state.loggedIn=false; saveState(); render(); }
+    function changeAvatar(inp){ const f=inp.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ currentUser().avatar=r.result; saveState(); render(); }; r.readAsDataURL(f); }
+
+    const txCard = t => `<div class="tx-item"><div class="row-between"><b>${t.title}</b><span class="status ${t.status.includes('pending')?'pending':t.status}">${t.status}</span></div><div style="font-size:12px;color:#6b7280;margin-top:4px;">${t.partner?t.partner+' • ':''}${t.method} • ${t.number} • <b>BDT ${t.amount}</b></div>${t.kind==='admin_withdraw'&&t.status==='pending'?`<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-sm btn-ok" style="flex:1" onclick="submitProof('${t.id}')">TrxID Submit</button><button class="btn-sm btn-err" style="flex:1" onclick="rejectWithdraw('${t.id}')">Reject</button></div>`:''}</div>`;
+    function openAddBalance(){ openModal(`<h3>Add Balance (2,000–20,000)</h3><p style="font-size:12px;margin:8px 0;">bKash: <b>${state.adminNumbers.bkash}</b> | Nagad: <b>${state.adminNumbers.nagad}</b></p><select id="m"><option>bKash</option><option>Nagad</option></select><input class="input" id="a" type="number" placeholder="2000 - 20000"><input class="input" id="x" placeholder="Transaction ID"><input class="input" type="file" accept="image/*"><button class="btn" onclick="saveAdd()">সাবমিট রিকোয়েস্ট</button>`); }
+    function saveAdd(){ const a=+document.getElementById('a').value,x=document.getElementById('x').value.trim(); if(a<2000||a>20000||!x)return showToast('২,০০০–২০,০০০ ও TrxID দিন'); state.transactions.unshift({id:'TX'+Date.now().toString().slice(-5),userId:currentUser().id,kind:'add_balance',title:'Add Balance',method:document.getElementById('m').value,number:state.adminNumbers.bkash,amount:a,trx:x,status:'pending'}); saveState(); closeModal(); showToast('Pending পাঠানো হয়েছে'); render(); }
+    function openWithdraw(){ openModal(`<h3>Withdraw</h3><select id="wm"><option value="main">Main Balance (Min 10,000)</option><option value="comm">Commission Balance (500–20,000)</option></select><select id="wmt"><option>bKash Personal</option><option>Nagad Personal</option></select><input class="input" id="wn" placeholder="01XXXXXXXXX"><input class="input" id="wa" type="number" placeholder="Amount"><button class="btn" onclick="saveW()">উইথড্র রিকোয়েস্ট পাঠান</button>`); }
+    function saveW(){ const wm=document.getElementById('wm').value,wn=document.getElementById('wn').value.trim(),wa=+document.getElementById('wa').value; if(!wn||(wm==='main'&&wa<10000)||(wm==='comm'&&(wa<500||wa>20000)))return showToast('লিমিট বা নম্বর ঠিক নয়'); state.transactions.unshift({id:'WD'+Date.now().toString().slice(-5),userId:currentUser().id,kind:'withdraw',title:wm==='main'?'Main Withdraw':'Commission Withdraw',method:document.getElementById('wmt').value,number:wn,amount:wa,status:'pending'}); saveState(); closeModal(); showToast('পাঠানো হয়েছে'); render(); }
+    function openGateway(){ openModal(`<h3>Payment Gateway</h3><select id="gm"><option>bKash Personal</option><option>Nagad Personal</option></select><input class="input" id="gn" placeholder="Account Name"><input class="input" id="gp" placeholder="01XXXXXXXXX"><input class="input" type="password" placeholder="Login Password / PIN"><button class="btn" style="margin-bottom:10px;" onclick="saveG()">Active করে যুক্ত করুন</button>${state.gateways.map((g,i)=>`<div class="tx-item row-between"><span><b>${g.method}</b> • ${g.number}</span><button class="btn-sm ${g.active?'btn-ok':'btn-err'}" onclick="state.gateways[${i}].active=!state.gateways[${i}].active;saveState();openGateway()">${g.active?'Active':'Inactive'}</button></div>`).join('')}`); }
+    function saveG(){ const n=document.getElementById('gn').value.trim(),p=document.getElementById('gp').value.trim(); if(!n||!p)return showToast('নাম ও নম্বর দিন'); state.gateways.push({id:'gw'+Date.now(),method:document.getElementById('gm').value,name:n,number:p,active:true}); saveState(); openGateway(); }
+    function openKyc(){ openModal(`<h3>NID KYC Verification</h3><label style="font-size:12px;">Front Side</label><input class="input" type="file" accept="image/*"><label style="font-size:12px;">Back Side</label><input class="input" type="file" accept="image/*"><button class="btn" onclick="currentUser().kycStatus='pending';saveState();closeModal();showToast('KYC Admin 34-এ পাঠানো হয়েছে');render()">KYC সাবমিট করুন</button>`); }
+    function openPassword(){ openModal(`<h3>পাসওয়ার্ড পরিবর্তন</h3><input class="input" id="np" type="password" placeholder="নতুন পাসওয়ার্ড"><button class="btn" onclick="const v=np.value.trim();if(v.length<4)return showToast('কমপক্ষে ৪ অক্ষর');currentUser().password=v;saveState();closeModal();showToast('আপডেট হয়েছে')">সেভ করুন</button>`); }
+    function rejectWithdraw(){ const c=currentUser().completedWithdraws; if(c<5)return openModal(`<div style="text-align:center;"><h3 style="color:#e11d48;">রিজেক্ট করা যাবে না!</h3><p style="margin:10px 0;">আগে ৫ টি উইথড্র কমপ্লিট করতে হবে, নাহলে রিজেক্ট করা যাবে না। (বর্তমান: ${c} / ৫)</p><button class="btn" onclick="closeModal()">ঠিক আছে</button></div>`); }
+    function submitProof(id){ openModal(`<h3>TrxID সাবমিট</h3><input class="input" id="pt" placeholder="Transaction ID"><input class="input" type="file" accept="image/*"><button class="btn" onclick="const t=state.transactions.find(x=>x.id==='${id}');if(t){t.trx=pt.value.trim();t.status='pending_admin_review';saveState();closeModal();render()}">পাঠান</button>`); }
+
     function renderAdmin(){
-      if(!state.adminLoggedIn)return document.getElementById('appRoot').innerHTML=`<div class="section" style="padding-top:20px;"><div class="card"><h3>Admin 34 Login</h3><input class="input" id="au" value="kawsar007"><input class="input" id="ap" type="password" value="kawsar007"><button class="btn" onclick="if(au.value==='kawsar007'){state.adminLoggedIn=true;render()}">Login</button></div></div>`;
-      document.getElementById('appRoot').innerHTML=`<div class="section" style="padding-top:14px;"><div class="card"><h3>Admin 34</h3><div class="tabs-2"><button class="tab-btn ${state.adminTab==='send'?'active':''}" onclick="state.adminTab='send';render()">Send</button><button class="tab-btn ${state.adminTab==='app'?'active':''}" onclick="state.adminTab='app';render()">Approvals</button></div>${state.adminTab==='send'?`<select id="rt"><option value="admin_withdraw">Withdraw (8%)</option><option value="admin_deposit">Deposit (5%)</option></select><select id="rp">${PARTNERS.map(p=>`<option>${p}</option>`).join('')}</select><input class="input" id="rn" value="01350566709"><input class="input" id="ra" value="5000"><button class="btn" onclick="sendReq()">Send Request</button>`:renderApp()}</div></div>`;
+      if(!state.adminLoggedIn){
+        document.getElementById('appRoot').innerHTML=`<div class="hero-hdr" style="padding-bottom:26px;border-radius:0 0 22px 22px;"><h3>A34 — Admin 34 Portal</h3><div style="font-size:12px;">অ্যাডমিন লগইন</div></div><div class="section" style="margin-top:12px;"><div class="card"><input class="input" id="au" value="kawsar007"><input class="input" id="ap" type="password" value="kawsar007"><button class="btn" onclick="if(au.value.trim()==='kawsar007'&&(ap.value.trim()==='kawsar007'||ap.value.trim()==='admin123')){state.adminLoggedIn=true;render()}else showToast('ভুল তথ্য')">Admin 34 এ প্রবেশ করুন</button></div></div>`;
+        return;
+      }
+      const pendingCount = state.transactions.filter(t=>t.status.includes('pending')).length + state.users.filter(u=>u.kycStatus==='pending').length;
+      document.getElementById('appRoot').innerHTML=`
+        <div class="hero-hdr" style="padding-bottom:20px;border-radius:0 0 22px 22px;">
+          <div class="row-between"><div><h3>Admin 34</h3><div style="font-size:12px;">● Online</div></div><button class="mini-chip" onclick="state.adminLoggedIn=false;render()">Logout</button></div>
+          <div class="tabs-2" style="margin-top:12px;margin-bottom:0;">
+            <button class="tab-btn ${state.adminTab==='send'?'active':''}" onclick="state.adminTab='send';render()">Send Request</button>
+            <button class="tab-btn ${state.adminTab==='app'?'active':''}" onclick="state.adminTab='app';render()">Approvals (${pendingCount})</button>
+          </div>
+        </div>
+        <div class="section" style="margin-top:12px;">${state.adminTab==='send'?renderAdminSend():renderAdminApprovals()}</div>`;
     }
-    function sendReq(){const k=document.getElementById('rt').value,a=+document.getElementById('ra').value;state.transactions.unshift({id:'REQ'+Date.now().toString().slice(-5),kind:k,title:k,partner:document.getElementById('rp').value,method:'bKash',number:document.getElementById('rn').value,amount:a,commission:a*(k==='admin_withdraw'?0.08:0.05),status:'pending'});saveState();showToast('পাঠানো হয়েছে');}
-    function renderApp(){return (state.user.kycStatus==='pending'?`<div class="tx-item row-between"><b>KYC</b><button class="btn-sm btn-ok" onclick="state.user.kycStatus='verified';saveState();render()">Approve</button></div>`:'')+state.transactions.filter(t=>t.status.includes('pending')).map(t=>`<div class="tx-item row-between"><span>${t.title} • ${t.amount}</span><button class="btn-sm btn-ok" onclick="decide('${t.id}')">Approve</button></div>`).join('');}
-    function decide(id){const t=state.transactions.find(x=>x.id===id);if(!t)return;t.status='approved';if(t.kind.includes('deposit')||t.kind==='add_balance')state.user.wallet+=t.amount;else{state.user.completedWithdraws++;state.user.commission+=t.commission||0;}saveState();render();}
+    function renderAdminSend(){
+      return `
+        <div class="card">
+          <h4>ইউজার আইডিতে রিকোয়েস্ট পাঠান</h4>
+          <select id="ru">${state.users.map(u=>`<option value="${u.id}">${u.id} - ${u.firstName} ${u.lastName}</option>`).join('')}</select>
+          <select id="rt"><option value="admin_withdraw">Withdraw Request (8%)</option><option value="admin_deposit">Deposit Request (5%)</option></select>
+          <select id="rp">${PARTNERS.map(p=>`<option>${p}</option>`).join('')}</select>
+          <select id="rm"><option>bKash Personal</option><option>Nagad Personal</option></select>
+          <input class="input" id="rn" value="01350566709" placeholder="Target Number">
+          <input class="input" id="ra" type="number" value="5000" placeholder="Amount (BDT)">
+          <button class="btn" onclick="sendReq()">রিকোয়েস্ট পাঠান</button>
+        </div>
+        <div class="card">
+          <h4>অ্যাডমিন পেমেন্ট নম্বর</h4>
+          <input class="input" id="abk" value="${state.adminNumbers.bkash}">
+          <input class="input" id="ang" value="${state.adminNumbers.nagad}">
+          <button class="btn-sm btn-ok" style="width:100%;" onclick="state.adminNumbers.bkash=abk.value.trim();state.adminNumbers.nagad=ang.value.trim();saveState();showToast('নম্বর সেভ হয়েছে')">নম্বর সেভ করুন</button>
+        </div>`;
+    }
+    function sendReq(){
+      const uid=document.getElementById('ru').value, k=document.getElementById('rt').value, a=+document.getElementById('ra').value;
+      if(!a)return showToast('পরিমাণ দিন');
+      state.transactions.unshift({id:'REQ'+Date.now().toString().slice(-5),userId:uid,kind:k,title:k==='admin_withdraw'?'Admin Withdraw Request':'Admin Deposit Request',partner:document.getElementById('rp').value,method:document.getElementById('rm').value,number:document.getElementById('rn').value.trim(),amount:a,commission:Math.round(a*(k==='admin_withdraw'?0.08:0.05)*100)/100,status:'pending'});
+      saveState(); showToast('রিকোয়েস্ট পাঠানো হয়েছে');
+    }
+    function renderAdminApprovals(){
+      const kycHtml=state.users.filter(u=>u.kycStatus==='pending').map(u=>`<div class="tx-item"><div class="row-between"><b>KYC • ${u.id} (${u.firstName})</b><span class="status pending">pending</span></div><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-sm btn-ok" style="flex:1;" onclick="u.kycStatus='verified';saveState();render()">Approve (Blue Tick)</button><button class="btn-sm btn-err" style="flex:1;" onclick="u.kycStatus='rejected';saveState();render()">Reject</button></div></div>`).join('');
+      const txHtml=state.transactions.filter(t=>t.status.includes('pending')).map(t=>`<div class="tx-item"><div class="row-between"><b>${t.title} • ${t.userId}</b><span class="status pending">${t.status}</span></div><div style="font-size:12px;color:#6b7280;">BDT ${t.amount} • ${t.method} • ${t.number}</div><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-sm btn-ok" style="flex:1;" onclick="decide('${t.id}','approved')">Approve</button><button class="btn-sm btn-err" style="flex:1;" onclick="decide('${t.id}','rejected')">Reject</button></div></div>`).join('');
+      return `<div class="card"><h4>Pending Approvals</h4>${(kycHtml+txHtml)||'<div class="empty">কোনো পেন্ডিং রিকোয়েস্ট নেই</div>'}</div>`;
+    }
+    function decide(id,st){
+      const t=state.transactions.find(x=>x.id===id); if(!t)return;
+      t.status=st;
+      const u=state.users.find(x=>x.id===t.userId)||currentUser();
+      if(st==='approved'){
+        if(t.kind.includes('deposit')||t.kind==='add_balance') u.wallet+=t.amount;
+        else{ u.completedWithdraws+=1; u.commission+=t.commission||0; }
+      }
+      saveState(); showToast('Status: '+st); render();
+    }
     render();
   </script>
 </body>
